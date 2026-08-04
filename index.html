@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✧ Cortador em Lote — Studio</title>
+  <!-- Font & ícones -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #13151a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
+      color: #eef2f6;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      background: #1e2128;
+      border-radius: 32px;
+      padding: 28px 30px 35px;
+      box-shadow: 0 25px 50px -8px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04);
+      backdrop-filter: blur(2px);
+      transition: all 0.2s;
+    }
+
+    /* cabeçalho */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px 10px;
+    }
+
+    .header h1 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      letter-spacing: -0.3px;
+      background: linear-gradient(145deg, #f0f4ff, #b8c9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 i {
+      font-size: 1.9rem;
+      color: #7d9bff;
+      background: #272d3a;
+      padding: 10px 12px;
+      border-radius: 18px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+      -webkit-text-fill-color: #7d9bff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #2a303d;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #d6deee;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .btn i {
+      font-size: 1.1rem;
+    }
+
+    .btn-primary {
+      background: #3b6eff;
+      color: white;
+      box-shadow: 0 8px 16px -6px #1f3b9e;
+      border: 1px solid #5a7eff;
+    }
+
+    .btn-primary i { color: white; }
+    .btn-primary:hover { background: #4f7aff; transform: scale(1.01); }
+
+    .btn-success {
+      background: #2bb673;
+      color: white;
+      box-shadow: 0 8px 16px -6px #1b7a4b;
+      border: 1px solid #3ed48a;
+    }
+    .btn-success:hover { background: #3acb81; transform: scale(1.01); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #3d4457;
+    }
+    .btn-outline:hover { background: #2b323f; }
+
+    .status-badge {
+      background: #272e3d;
+      padding: 6px 18px;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      color: #b7c3e0;
+      border: 1px solid #3f475b;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-badge i { color: #6f8cff; }
+
+    /* área do canvas */
+    .canvas-wrapper {
+      background: #14181f;
+      border-radius: 24px;
+      padding: 12px;
+      margin: 18px 0 14px;
+      box-shadow: inset 0 6px 10px rgba(0,0,0,0.7);
+      border: 1px solid #2d3443;
+      position: relative;
+    }
+
+    .canvas-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b0d12;
+      border-radius: 16px;
+      overflow: auto;
+      min-height: 380px;
+      max-height: 580px;
+      width: 100%;
+    }
+
+    #imageCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 560px;
+      width: auto;
+      height: auto;
+      background: #151b24;
+      box-shadow: 0 0 0 1px #2f374a;
+      cursor: crosshair;
+      border-radius: 12px;
+      touch-action: none;
+    }
+
+    .selection-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      gap: 14px;
+    }
+
+    .coord-display {
+      background: #1d232e;
+      padding: 10px 22px;
+      border-radius: 60px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      border: 1px solid #2f384c;
+      color: #9eb2f0;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .coord-display i { margin-right: 12px; color: #5a7aff; }
+
+    .format-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #202734;
+      padding: 4px 12px 4px 18px;
+      border-radius: 60px;
+      border: 1px solid #38405a;
+    }
+
+    .format-selector label {
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: #b9c8f0;
+    }
+
+    .format-selector select {
+      background: #0f141f;
+      border: none;
+      color: #eaf0ff;
+      padding: 8px 12px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      border: 1px solid #303a52;
+    }
+
+    .footnote {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #797f94;
+      text-align: center;
+      border-top: 1px solid #262d3b;
+      padding-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footnote i { margin-right: 6px; color: #5567a0; }
+
+    /* responsivo */
+    @media (max-width: 720px) {
+      .app { padding: 18px; }
+      .header { flex-direction: column; align-items: start; }
+      .header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- cabeçalho -->
+  <div class="header">
+    <h1><i class="fas fa-crop-alt"></i> Corte em Lote</h1>
+    <div class="actions">
+      <button class="btn btn-primary" id="selectBtn"><i class="fas fa-folder-open"></i> Selecionar imagens</button>
+      <button class="btn btn-success" id="saveBtn"><i class="fas fa-download"></i> Baixar ZIP</button>
+      <span class="status-badge" id="fileCount"><i class="fas fa-images"></i> 0 imagens</span>
+    </div>
+  </div>
+
+  <!-- canvas -->
+  <div class="canvas-wrapper">
+    <div class="canvas-container">
+      <canvas id="imageCanvas" width="800" height="500"></canvas>
+    </div>
+  </div>
+
+  <!-- info + format -->
+  <div class="selection-info">
+    <div class="coord-display" id="coordDisplay">
+      <i class="fas fa-vector-square"></i> <span id="coordText">Nenhuma seleção</span>
+    </div>
+    <div class="format-selector">
+      <label for="formatSelect"><i class="far fa-file-image"></i> Formato</label>
+      <select id="formatSelect">
+        <option value="image/png">PNG</option>
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/webp">WEBP</option>
+        <option value="image/bmp">BMP</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <span><i class="fas fa-mouse-pointer"></i> Arraste para selecionar a região</span>
+    <span><i class="fas fa-arrows-alt-h"></i> O mesmo corte aplicado a todas</span>
+    <span><i class="fas fa-file-archive"></i> Baixa tudo em um ZIP</span>
+  </div>
+</div>
+
+<!-- Inclui a biblioteca JSZip para compactação -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+  (function(){
+    "use strict";
+
+    // ----- DOM refs -----
+    const canvas = document.getElementById('imageCanvas');
+    const ctx = canvas.getContext('2d');
+    const coordText = document.getElementById('coordText');
+    const fileCount = document.getElementById('fileCount');
+    const selectBtn = document.getElementById('selectBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const formatSelect = document.getElementById('formatSelect');
+
+    // ----- estado -----
+    let files = [];               // Array de File
+    let referenceImage = null;    // Image (HTML) para desenho (primeira imagem)
+    let imageData = null;         // armazena dados da imagem original (para corte)
+    let selection = null;        // { x1, y1, x2, y2 } em coordenadas da imagem original
+    let isDrawing = false;
+    let startX = 0, startY = 0;
+
+    // ----- utilitários: exibir imagem no canvas (escala para caber) -----
+    function drawImageScaled(img) {
+      if (!img) return;
+      const cw = canvas.width, ch = canvas.height;
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      // calcula escala para caber no canvas (mantendo proporção)
+      const scaleX = cw / iw;
+      const scaleY = ch / ih;
+      const scale = Math.min(scaleX, scaleY, 1.0); // nunca amplia
+      const dw = iw * scale, dh = ih * scale;
+      const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(img, dx, dy, dw, dh);
+      // guarda info de escala e offset para converter coordenadas
+      imageData = { scale, dx, dy, iw, ih, dw, dh };
+      // redesenha seleção se existir
+      if (selection) drawSelection();
+    }
+
+    // desenha retângulo de seleção (em coords da imagem original)
+    function drawSelection() {
+      if (!selection || !imageData) return;
+      const { x1, y1, x2, y2 } = selection;
+      const { scale, dx, dy } = imageData;
+      // converte coords da imagem para canvas
+      const cx1 = dx + x1 * scale;
+      const cy1 = dy + y1 * scale;
+      const cx2 = dx + x2 * scale;
+      const cy2 = dy + y2 * scale;
+
+      ctx.save();
+      ctx.strokeStyle = '#5f8bff';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = 'rgba(80, 150, 255, 0.6)';
+      ctx.shadowBlur = 12;
+      ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+      // mini cantos
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#b3ccff';
+      ctx.fillRect(cx1-3, cy1-3, 6, 6);
+      ctx.fillRect(cx2-3, cy1-3, 6, 6);
+      ctx.fillRect(cx1-3, cy2-3, 6, 6);
+      ctx.fillRect(cx2-3, cy2-3, 6, 6);
+      ctx.restore();
+    }
+
+    // limpa seleção e redesenha imagem
+    function clearSelection() {
+      selection = null;
+      coordText.innerText = 'Nenhuma seleção';
+      if (referenceImage) drawImageScaled(referenceImage);
+    }
+
+    // ----- converter coordenadas canvas -> imagem original -----
+    function canvasToImageCoords(cx, cy) {
+      if (!imageData) return null;
+      const { scale, dx, dy, iw, ih } = imageData;
+      const x = (cx - dx) / scale;
+      const y = (cy - dy) / scale;
+      return { x: Math.round(Math.max(0, Math.min(x, iw))), y: Math.round(Math.max(0, Math.min(y, ih))) };
+    }
+
+    // ----- eventos do mouse / touch no canvas -----
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function onPointerDown(e) {
+      e.preventDefault();
+      if (!referenceImage || !imageData) return;
+      const pos = getCanvasCoords(e);
+      // verifica se está dentro da imagem (considerando padding)
+      const { dx, dy, dw, dh } = imageData;
+      if (pos.x < dx || pos.x > dx + dw || pos.y < dy || pos.y > dy + dh) return;
+      isDrawing = true;
+      const coords = canvasToImageCoords(pos.x, pos.y);
+      if (!coords) return;
+      startX = coords.x;
+      startY = coords.y;
+      // limpa seleção anterior
+      selection = null;
+      coordText.innerText = 'Selecionando...';
+    }
+
+    function onPointerMove(e) {
+      e.preventDefault();
+      if (!isDrawing || !referenceImage || !imageData) return;
+      const pos = getCanvasCoords(e);
+      const coords = canvasToImageCoords(pos.x, pos.y);
+      if (!coords) return;
+      // garante que x1 <= x2, y1 <= y2
+      const x1 = Math.min(startX, coords.x);
+      const y1 = Math.min(startY, coords.y);
+      const x2 = Math.max(startX, coords.x);
+      const y2 = Math.max(startY, coords.y);
+      if (x2 - x1 < 2 || y2 - y1 < 2) {
+        selection = null;
+        coordText.innerText = 'Seleção muito pequena';
+      } else {
+        selection = { x1, y1, x2, y2 };
+        coordText.innerText = `(${x1}, ${y1}) → (${x2}, ${y2})  [${x2-x1}×${y2-y1}]`;
+      }
+      drawImageScaled(referenceImage);
+    }
+
+    function onPointerUp(e) {
+      e.preventDefault();
+      if (isDrawing && selection) {
+        const { x1, y1, x2, y2 } = selection;
+        if (x2 - x1 >= 2 && y2 - y1 >= 2) {
+          coordText.innerText = `(${x1}, ${y1}) → (${x2}, ${y2})  [${x2-x1}×${y2-y1}]`;
+        } else {
+          selection = null;
+          coordText.innerText = 'Seleção cancelada (área pequena)';
+          drawImageScaled(referenceImage);
+        }
+      } else {
+        if (selection) {
+          // se não está desenhando mas tem seleção, mantém
+        } else {
+          coordText.innerText = 'Nenhuma seleção';
+        }
+      }
+      isDrawing = false;
+    }
+
+    // registro de eventos (mouse + toque)
+    canvas.addEventListener('mousedown', onPointerDown);
+    canvas.addEventListener('mousemove', onPointerMove);
+    canvas.addEventListener('mouseup', onPointerUp);
+    canvas.addEventListener('mouseleave', (e) => { if (isDrawing) onPointerUp(e); });
+
+    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+    canvas.addEventListener('touchend', onPointerUp, { passive: false });
+
+    // ----- carregar imagem de referência (primeira da lista) -----
+    function loadReferenceImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          referenceImage = img;
+          // ajusta canvas para a imagem (largura/altura máxima)
+          const maxW = 800, maxH = 500;
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (w > maxW || h > maxH) {
+            const ratio = Math.min(maxW / w, maxH / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvas.width = Math.min(w, maxW);
+          canvas.height = Math.min(h, maxH);
+          // desenha
+          drawImageScaled(img);
+          resolve();
+        };
+        img.onerror = () => reject(new Error('Falha ao carregar imagem'));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    // ----- selecionar arquivos -----
+    async function selectImages() {
+      return new Promise((resolve) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.multiple = true;
+        input.accept = 'image/*';
+        input.onchange = async () => {
+          const fileList = input.files;
+          if (!fileList || fileList.length === 0) { resolve(); return; }
+          const selected = Array.from(fileList);
+          files = selected;
+          fileCount.innerText = `${files.length} imagens`;
+          // carrega a primeira como referência
+          try {
+            await loadReferenceImage(files[0]);
+            clearSelection(); // reseta seleção
+          } catch (err) {
+            alert('Erro ao abrir a primeira imagem: ' + err.message);
+            files = [];
+            fileCount.innerText = '0 imagens';
+          }
+          resolve();
+        };
+        input.click();
+      });
+    }
+
+    // ----- cortar e baixar todas como ZIP -----
+    async function saveAllAsZip() {
+      if (files.length === 0) {
+        alert('Selecione imagens primeiro.');
+        return;
+      }
+      if (!selection) {
+        alert('Desenhe a região de corte na imagem primeiro.');
+        return;
+      }
+      const { x1, y1, x2, y2 } = selection;
+      if (x2 - x1 < 2 || y2 - y1 < 2) {
+        alert('Seleção muito pequena (mínimo 2px).');
+        return;
+      }
+
+      const mimeType = formatSelect.value;
+      const ext = mimeType.split('/')[1]; 
+
+      // Cria um arquivo ZIP
+      const zip = new JSZip();
+      let success = 0, fails = [];
+
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const file = files[i];
+          const img = await createImageFromFile(file);
+          const croppedCanvas = cropImage(img, x1, y1, x2, y2);
+          const blob = await canvasToBlob(croppedCanvas, mimeType);
+          const baseName = file.name.replace(/\.[^.]+$/, '');
+          let fileName = `${baseName}_cortada.${ext}`;
+          // evita duplicidade no ZIP (caso nomes iguais)
+          let counter = 1;
+          while (zip.file(fileName)) {
+            fileName = `${baseName}_cortada_${counter}.${ext}`;
+            counter++;
+          }
+          zip.file(fileName, blob);
+          success++;
+        } catch (e) {
+          fails.push(file.name + ' (' + e.message + ')');
+        }
+      }
+
+      if (success === 0) {
+        alert('Nenhuma imagem pôde ser processada.\n' + fails.join('\n'));
+        return;
+      }
+
+      // Gera o ZIP e baixa
+      try {
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(zipBlob);
+        link.download = `imagens_cortadas.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        let msg = `${success} imagem(ns) salva(s) no ZIP.`;
+        if (fails.length) msg += `\nFalhas: ${fails.join('; ')}`;
+        alert(msg);
+      } catch (err) {
+        alert('Erro ao gerar o ZIP: ' + err.message);
+      }
+    }
+
+    // helpers para processamento de imagens
+    function createImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Erro ao decodificar imagem'));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function cropImage(img, x1, y1, x2, y2) {
+      const c = document.createElement('canvas');
+      const w = x2 - x1, h = y2 - y1;
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, x1, y1, w, h, 0, 0, w, h);
+      return c;
+    }
+
+    function canvasToBlob(canvasElem, mimeType) {
+      return new Promise((resolve) => {
+        canvasElem.toBlob((blob) => resolve(blob), mimeType);
+      });
+    }
+
+    // ----- eventos dos botões -----
+    selectBtn.addEventListener('click', selectImages);
+    saveBtn.addEventListener('click', saveAllAsZip);
+
+    // limpa seleção com duplo clique (opcional)
+    canvas.addEventListener('dblclick', () => {
+      if (referenceImage) {
+        clearSelection();
+        drawImageScaled(referenceImage);
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
